@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Quiz: profil mat-fiz-inf | Poziomy & ciekawostki</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef3fc 0%, #dfeaf8 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+
+        /* delikatna tekstura tła */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 20% 40%, rgba(59,130,246,0.03) 2%, transparent 2.5%);
+            background-size: 32px 32px;
+            pointer-events: none;
+        }
+
+        /* Główna karta quizu */
+        .quiz-card {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(59,130,246,0.2);
+        }
+
+        /* Nagłówek */
+        .quiz-header {
+            background: #1e2a47;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .quiz-header h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .quiz-header p {
+            font-size: 1rem;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #f5b042;
+            color: #1e2a47;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 0.6rem;
+        }
+
+        /* PRZEŁĄCZNIK POZIOMÓW */
+        .level-switch {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .level-btn {
+            background: rgba(255,255,240,0.12);
+            border: 1px solid rgba(255,255,210,0.3);
+            color: #f0f3fa;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            backdrop-filter: blur(2px);
+        }
+        .level-btn.active {
+            background: #f5b042;
+            color: #1e2a47;
+            border-color: #f5b042;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .level-btn:hover:not(.active) {
+            background: rgba(245,176,66,0.3);
+            border-color: #f5b042;
+        }
+
+        /* Obszar pytań */
+        .quiz-content {
+            padding: 2rem 2rem 1rem 2rem;
+        }
+
+        .question-item {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.3rem 1.6rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+        }
+
+        .question-item:hover {
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .question-text {
+            font-size: 1.28rem;
+            font-weight: 700;
+            color: #0a1c3a;
+            margin-bottom: 1.1rem;
+            border-left: 5px solid #3b82f6;
+            padding-left: 1rem;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .option-label {
+            flex: 1 1 calc(50% - 0.9rem);
+            min-width: 200px;
+            background: #f8fafc;
+            border-radius: 60px;
+            padding: 0.75rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2edff;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .option-label:hover {
+            background: #eef4ff;
+            border-color: #b9d0f8;
+            transform: translateX(3px);
+        }
+
+        input[type="radio"] {
+            accent-color: #1e2a47;
+            width: 1.2rem;
+            height: 1.2rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-label.correct-highlight {
+            background: #c8f0d1;
+            border-color: #2b7a3e;
+            color: #0a2f1a;
+        }
+
+        .option-label.wrong-highlight {
+            background: #ffe0db;
+            border-color: #d9534f;
+            color: #8b2c1d;
+            text-decoration: line-through;
+            text-decoration-thickness: 1.5px;
+        }
+
+        .action-panel {
+            padding: 0 2rem 2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            background: #1e2a47;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.8rem 2rem;
+            border-radius: 3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        button i {
+            font-style: normal;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        button:hover {
+            background: #2d3f66;
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .reset-btn {
+            background: #4b5563;
+        }
+
+        .reset-btn:hover {
+            background: #374151;
+        }
+
+        .score-area {
+            background: #f1f5f9;
+            border-radius: 2rem;
+            padding: 1rem 1.8rem;
+            text-align: center;
+            margin: 0 2rem 1rem 2rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #0f2b3d;
+            border: 1px solid #cbdff2;
+        }
+
+        .score-area span {
+            color: #1e6f3f;
+            font-size: 1.7rem;
+            margin: 0 0.2rem;
+        }
+
+        .warning-msg {
+            color: #c2410c;
+            background: #fff0e6;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            margin: 0 2rem 1rem 2rem;
+        }
+
+        /* NOWA SEKCJA: ciekawostki */
+        .facts-section {
+            background: linear-gradient(115deg, #f9fcff 0%, #f0f5fe 100%);
+            margin: 1rem 2rem 1.5rem 2rem;
+            border-radius: 2rem;
+            padding: 1.5rem 1.2rem;
+            border: 1px solid #cddff5;
+            box-shadow: 0 10px 18px -10px rgba(0, 0, 0, 0.08);
+        }
+        .facts-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            color: #1e2a47;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .facts-title span {
+            background: #1e2a47;
+            color: #f5b042;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .facts-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: center;
+        }
+        .fact-card {
+            background: white;
+            flex: 1 1 220px;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            text-align: center;
+            transition: 0.25s;
+            border: 1px solid #e2edff;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.03);
+        }
+        .fact-card:hover {
+            transform: translateY(-5px);
+            border-color: #b9d0f8;
+            box-shadow: 0 18px 28px -12px rgba(0, 0, 0, 0.15);
+        }
+        .fact-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.7rem;
+        }
+        .fact-category {
+            font-weight: 800;
+            color: #1e2a47;
+            background: #eef3fc;
+            display: inline-block;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.7rem;
+        }
+        .fact-text {
+            font-size: 0.9rem;
+            color: #2c3e66;
+            line-height: 1.4;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            padding: 1rem;
+            color: #5b6e8c;
+            background: #fefefe;
+            border-top: 1px solid #e9edf2;
+        }
+
+        @media (max-width: 680px) {
+            .quiz-content {
+                padding: 1.2rem;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .option-label {
+                flex: 1 1 100%;
+            }
+            .action-panel {
+                flex-direction: column;
+            }
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+            .score-area {
+                margin: 1rem;
+                font-size: 1.1rem;
+            }
+            .facts-section {
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <div class="quiz-header">
+        <h1>📐 MAT-FIZ-INF Quiz</h1>
+        <p>Sprawdź swoją wiedzę ścisłą — wybierz poziom!</p>
+        <div class="badge">📚 profil rozszerzony • liceum / ósmoklasista</div>
+        <div class="level-switch">
+            <div id="levelStandardBtn" class="level-btn active">🎓 Poziom licealny (standard)</div>
+            <div id="levelEasyBtn" class="level-btn">📘 Poziom ósmoklasisty (łatwiejszy)</div>
+        </div>
+    </div>
+
+    <div id="quizContainer" class="quiz-content">
+        <!-- pytania dynamiczne -->
+    </div>
+
+    <div class="action-panel">
+        <button id="submitBtn" class="submit-btn">📝 Sprawdź odpowiedzi</button>
+        <button id="resetBtn" class="reset-btn">🔄 Resetuj quiz</button>
+    </div>
+
+    <div id="scoreDisplay" class="score-area" style="display: none;">
+        ✨ Twój wynik: <span id="scoreValue">0</span> / <span id="totalQuestions">5</span>
+    </div>
+    <div id="warningMsg" class="warning-msg" style="display: none;"></div>
+
+    <!-- SEKCJA CIEKAWOSTEK (mat-fiz-inf) -->
+    <div class="facts-section">
+        <div class="facts-title">
+            <span>💡</span> Ciekawostki mat-fiz-inf <span>🧠</span>
+        </div>
+        <div class="facts-grid">
+            <div class="fact-card">
+                <div class="fact-icon">📐</div>
+                <div class="fact-category">MATEMATYKA</div>
+                <div class="fact-text">Liczba π (pi) ma rozwinięcie dziesiętne nieskończone i nieokresowe. Obecnie znamy ponad 31 bilionów cyfr po przecinku!</div>
+            </div>
+            <div class="fact-card">
+                <div class="fact-icon">⚛️</div>
+                <div class="fact-category">FIZYKA</div>
+                <div class="fact-text">Prędkość światła w próżni wynosi ≈299 792 458 m/s. Gdybyś podróżował z tą prędkością, okrążyłbyś Ziemię 7,5 razy w ciągu sekundy!</div>
+            </div>
+            <div class="fact-card">
+                <div class="fact-icon">💻</div>
+                <div class="fact-category">INFORMATYKA</div>
+                <div class="fact-text">Pierwszy komputer elektroniczny ENIAC ważył 27 ton, zajmował 167 m² i zużywał tyle prądu co kilkaset domów. Dziś smartfon jest miliony razy wydajniejszy.</div>
+            </div>
+            <div class="fact-card">
+                <div class="fact-icon">🧩</div>
+                <div class="fact-category">ALGORYTMY</div>
+                <div class="fact-text">Sortowanie przez scalanie (merge sort) zostało wynalezione przez Johna von Neumanna w 1945 roku — to wciąż jedna z najszybszych metod sortowania.</div>
+            </div>
+        </div>
+        <div style="font-size:0.75rem; text-align:center; margin-top: 12px; color:#4b6a9b;">🌟 Czy wiesz, że naukowcy zajmujący się informatyką kwantową tworzą komputery, które potrafią symulować cząsteczki leków?</div>
+    </div>
+
+    <footer>Quiz o tematyce matematyka, fizyka, informatyka | Poznaj profil mat-fiz-inf i rozwijaj pasję!</footer>
+</div>
+
+<script>
+    // ---------- BAZA PYTAŃ ----------
+    // Pytania standardowe (liceum / mat-fiz-inf)
+    const standardQuestions = [
+        {
+            text: "📐 Wartość wyrażenia sin(90° - α) jest równa:",
+            options: ["sin α", "cos α", "tan α", "-sin α"],
+            correct: 1,      // cos α
+            explanation: "sin(90° - α) = cos α (wzór redukcyjny)"
+        },
+        {
+            text: "⚡ Która z poniższych wielkości fizycznych jest WIELKOŚCIĄ WEKTOROWĄ?",
+            options: ["Masa", "Czas", "Siła", "Temperatura"],
+            correct: 2,      // Siła
+            explanation: "Siła ma kierunek, zwrot i wartość, jest wektorem."
+        },
+        {
+            text: "💻 Który operator w JavaScript wykonuje ŚCISŁE porównanie (wartość i typ)?",
+            options: ["==", "=", "===", "!=="],
+            correct: 2,      // ===
+            explanation: "Operator === porównuje wartość i typ bez konwersji."
+        },
+        {
+            text: "🧮 Rozwiązanie równania 2<sup>x</sup> = 1/8 to:",
+            options: ["x = -3", "x = -2", "x = 2", "x = 3"],
+            correct: 0,      // -3
+            explanation: "2<sup>-3</sup> = 1/2³ = 1/8, zatem x = -3."
+        },
+        {
+            text: "💾 Który z wymienionych komponentów komputera służy do TRWAŁEGO przechowywania danych?",
+            options: ["RAM", "Procesor (CPU)", "Dysk SSD", "Karta graficzna"],
+            correct: 2,      // Dysk SSD
+            explanation: "Dyski SSD / HDD przechowują dane nawet po wyłączeniu zasilania (pamięć nieulotna)."
+        }
+    ];
+
+    // Łatwiejsze pytania dla osób po 8 klasie (podstawówka -> kierunek mat-fiz-inf)
+    const easyQuestions = [
+        {
+            text: "🧮 Jaka jest wartość sin(90°)?",
+            options: ["0", "1", "-1", "√2/2"],
+            correct: 1,
+            explanation: "sin(90°) = 1. To podstawowa wartość funkcji trygonometrycznej."
+        },
+        {
+            text: "🔍 Które urządzenie jest typowym urządzeniem WEJŚCIOWYM komputera?",
+            options: ["Monitor", "Drukarka", "Klawiatura", "Głośnik"],
+            correct: 2,
+            explanation: "Klawiatura służy do wprowadzania danych (wejście), a monitor/wyjście."
+        },
+        {
+            text: "🏎️ Jeśli samochód jedzie ze stałą prędkością 60 km/h, to w ciągu 2 godzin przejedzie:",
+            options: ["60 km", "120 km", "30 km", "180 km"],
+            correct: 1,
+            explanation: "v = s/t → s = v*t = 60 km/h * 2 h = 120 km."
+        },
+        {
+            text: "📱 Które z poniższych NIE jest językiem programowania?",
+            options: ["Python", "HTML", "Java", "C++"],
+            correct: 1,
+            explanation: "HTML to język znaczników (struktura strony), a nie język programowania."
+        },
+        {
+            text: "🔢 Rozwiązanie równania 3x + 5 = 17 to:",
+            options: ["x = 4", "x = 6", "x = 5", "x = 3"],
+            correct: 0,
+            explanation: "3x = 12 → x = 4. Podstawowe równanie liniowe."
+        }
+    ];
+
+    // Zmienne globalne
+    let currentQuestions = [...standardQuestions];   // domyślnie standard
+    let allOptionElements = [];     // tablica tablic labeli dla każdego pytania
+    let radioGroups = [];           // tablica tablic inputów radio
+
+    let currentLevel = "standard";  // "standard" lub "easy"
+
+    // elementy DOM
+    const container = document.getElementById("quizContainer");
+    const totalSpan = document.getElementById("totalQuestions");
+    const scoreDiv = document.getElementById("scoreDisplay");
+    const scoreSpan = document.getElementById("scoreValue");
+    const warningDiv = document.getElementById("warningMsg");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const levelStandardBtn = document.getElementById("levelStandardBtn");
+    const levelEasyBtn = document.getElementById("levelEasyBtn");
+
+    // ---------- funkcje pomocnicze ----------
+    function updateTotalDisplay() {
+        totalSpan.innerText = currentQuestions.length;
+    }
+
+    // czyszczenie podświetleń
+    function clearHighlights() {
+        for (let i = 0; i < allOptionElements.length; i++) {
+            const opts = allOptionElements[i];
+            if (opts) {
+                for (let j = 0; j < opts.length; j++) {
+                    opts[j].classList.remove("correct-highlight", "wrong-highlight");
+                }
+            }
+        }
+    }
+
+    // podświetlanie po sprawdzeniu (zawsze pokazujemy poprawną, a jeśli użytkownik zaznaczył błędną to na czerwono)
+    function highlightAnswers(userSelections) {
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const correctIdx = currentQuestions[i].correct;
+            const labels = allOptionElements[i];
+            if (!labels) continue;
+            // zielona poprawna odpowiedź
+            if (labels[correctIdx]) labels[correctIdx].classList.add("correct-highlight");
+            const userChoice = userSelections[i];
+            if (userChoice !== -1 && userChoice !== correctIdx && labels[userChoice]) {
+                labels[userChoice].classList.add("wrong-highlight");
+            }
+        }
+    }
+
+    // pobiera zaznaczone odpowiedzi (tablica indeksów, -1 gdy brak)
+    function getUserSelectedAnswers() {
+        const selections = [];
+        for (let i = 0; i < radioGroups.length; i++) {
+            const radios = radioGroups[i];
+            let selected = -1;
+            for (let r = 0; r < radios.length; r++) {
+                if (radios[r].checked) {
+                    selected = parseInt(radios[r].value);
+                    break;
+                }
+            }
+            selections.push(selected);
+        }
+        return selections;
+    }
+
+    // sprawdza czy wszystkie pytania zaznaczone
+    function allQuestionsAnswered() {
+        for (let i = 0; i < radioGroups.length; i++) {
+            const radios = radioGroups[i];
+            let answered = false;
+            for (let r = 0; r < radios.length; r++) {
+                if (radios[r].checked) { answered = true; break; }
+            }
+            if (!answered) return false;
+        }
+        return true;
+    }
+
+    // ocena quizu (główna)
+    function evaluateQuiz() {
+        if (!allQuestionsAnswered()) {
+            warningDiv.innerHTML = "⚠️ Udziel odpowiedzi na WSZYSTKIE pytania przed sprawdzeniem!";
+            warningDiv.style.display = "block";
+            warningDiv.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        } else {
+            warningDiv.style.display = "none";
+            warningDiv.innerHTML = "";
+        }
+        const userSelections = getUserSelectedAnswers();
+        let correctCount = 0;
+        for (let i = 0; i < currentQuestions.length; i++) {
+            if (userSelections[i] === currentQuestions[i].correct) correctCount++;
+        }
+        scoreSpan.innerText = correctCount;
+        scoreDiv.style.display = "block";
+        clearHighlights();
+        highlightAnswers(userSelections);
+        scoreDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // reset quizu (odpowiedzi, podświetlenia, ukryj wynik, ostrzeżenia)
+    function resetQuiz() {
+        for (let i = 0; i < radioGroups.length; i++) {
+            const radios = radioGroups[i];
+            if (radios) {
+                for (let r = 0; r < radios.length; r++) {
+                    radios[r].checked = false;
+                }
+            }
+        }
+        clearHighlights();
+        scoreDiv.style.display = "none";
+        warningDiv.style.display = "none";
+        warningDiv.innerHTML = "";
+        // dodatkowo przewijamy do góry karty
+        document.querySelector(".quiz-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ponowne podpięcie nasłuchiwania na radio (aby zmiana odpowiedzi usuwała wynik i podświetlenia)
+    function bindLiveUpdate() {
+        for (let i = 0; i < radioGroups.length; i++) {
+            const radios = radioGroups[i];
+            if (!radios) continue;
+            for (let r = 0; r < radios.length; r++) {
+                radios[r].removeEventListener("change", handleRadioChange);
+                radios[r].addEventListener("change", handleRadioChange);
+            }
+        }
+    }
+
+    function handleRadioChange() {
+        if (scoreDiv.style.display === "block") {
+            clearHighlights();
+            scoreDiv.style.display = "none";
+        }
+        if (warningDiv.style.display === "block") {
+            warningDiv.style.display = "none";
+            warningDiv.innerHTML = "";
+        }
+    }
+
+    // RENDEROWANIE QUIZU (dynamiczne)
+    function renderQuiz(questionsArray) {
+        container.innerHTML = "";
+        allOptionElements = [];
+        radioGroups = [];
+
+        for (let i = 0; i < questionsArray.length; i++) {
+            const q = questionsArray[i];
+            const questionDiv = document.createElement("div");
+            questionDiv.className = "question-item";
+            questionDiv.setAttribute("data-qid", i);
+
+            const questionTextP = document.createElement("div");
+            questionTextP.className = "question-text";
+            questionTextP.innerHTML = `${i+1}. ${q.text}`;
+            questionDiv.appendChild(questionTextP);
+
+            const optionsContainer = document.createElement("div");
+            optionsContainer.className = "options-container";
+
+            const currentLabels = [];
+            const currentRadios = [];
+
+            for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
+                const label = document.createElement("label");
+                label.className = "option-label";
+                label.setAttribute("data-qidx", i);
+                label.setAttribute("data-oidx", optIdx);
+
+                const radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = `q_${i}`;
+                radio.value = optIdx;
+                radio.setAttribute("data-qidx", i);
+
+                const spanText = document.createElement("span");
+                spanText.innerHTML = `${String.fromCharCode(65+optIdx)}. ${q.options[optIdx]}`;
+                label.appendChild(radio);
+                label.appendChild(spanText);
+                optionsContainer.appendChild(label);
+
+                currentLabels.push(label);
+                currentRadios.push(radio);
+            }
+            questionDiv.appendChild(optionsContainer);
+            container.appendChild(questionDiv);
+            allOptionElements.push(currentLabels);
+            radioGroups.push(currentRadios);
+        }
+        updateTotalDisplay();
+        // po nowym renderze ukryj wynik i ostrzeżenia
+        scoreDiv.style.display = "none";
+        warningDiv.style.display = "none";
+        warningDiv.innerHTML = "";
+        // podpięcie live listenerów
+        bindLiveUpdate();
+    }
+
+    // zmiana poziomu
+    function setLevel(level) {
+        currentLevel = level;
+        if (level === "standard") {
+            currentQuestions = [...standardQuestions];
+            levelStandardBtn.classList.add("active");
+            levelEasyBtn.classList.remove("active");
+        } else {
+            currentQuestions = [...easyQuestions];
+            levelEasyBtn.classList.add("active");
+            levelStandardBtn.classList.remove("active");
+        }
+        // przeładowanie quizu z nowymi pytaniami
+        renderQuiz(currentQuestions);
+        // resetujemy wszelkie zaznaczenia i wyniki (już render wyczyścił stan)
+        // dodatkowo czyścimy podświetlenia (render tworzy nowe elementy)
+        // score już ukryte, ostrzeżenia też
+    }
+
+    // eventy dla przycisków poziomów
+    levelStandardBtn.addEventListener("click", () => {
+        if (currentLevel === "standard") return;
+        setLevel("standard");
+    });
+    levelEasyBtn.addEventListener("click", () => {
+        if (currentLevel === "easy") return;
+        setLevel("easy");
+    });
+
+    // eventy głównych przycisków
+    submitBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        evaluateQuiz();
+    });
+    resetBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        resetQuiz();
+    });
+
+    // Inicjalizacja startowa
+    function init() {
+        currentQuestions = [...standardQuestions];
+        renderQuiz(currentQuestions);
+        currentLevel = "standard";
+        levelStandardBtn.classList.add("active");
+        levelEasyBtn.classList.remove("active");
+        scoreDiv.style.display = "none";
+        warningDiv.style.display = "none";
+    }
+    init();
+</script>
+</body>
+</html>
